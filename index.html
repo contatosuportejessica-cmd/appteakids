@@ -681,13 +681,13 @@
 .demo-badge{display:block;width:fit-content;margin:0 auto 12px;background:#fff;color:var(--c-blue-d);font-weight:800;font-size:11.5px;
   padding:7px 12px;border-radius:999px;box-shadow:0 5px 12px rgba(18,64,110,.2);letter-spacing:.04em;text-transform:uppercase}
 body.demo .nav-btn[data-nav="mais"]{position:relative}
-body.demo #btnFavs{position:relative}
-body.demo .nav-btn[data-nav="mais"]::after, body.demo #btnFavs::after{
+body.demo #btnFavs, body.demo #btnSound, body.demo #btnMusic{position:relative}
+body.demo .nav-btn[data-nav="mais"]::after, body.demo #btnFavs::after, body.demo #btnSound::after, body.demo #btnMusic::after{
   content:"";position:absolute;width:16px;height:16px;border-radius:50%;
   background:#2a6dc4 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><rect x='4' y='11' width='16' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>") center/9px no-repeat;
   box-shadow:0 2px 6px rgba(18,64,110,.35)}
 body.demo .nav-btn[data-nav="mais"]::after{top:3px;right:calc(50% - 23px)}
-body.demo #btnFavs::after{top:-2px;right:-2px}
+body.demo #btnFavs::after, body.demo #btnSound::after, body.demo #btnMusic::after{top:-2px;right:-2px}
 .demo-overlay{position:fixed;inset:0;z-index:999;background:rgba(10,42,75,.55);
   display:none;place-items:center;padding:18px}
 .demo-overlay.show{display:grid}
@@ -1959,8 +1959,10 @@ initApp();
 </script>
 <script>
 /* TEA Kids — camada de demonstração.
-   Liberado: Início (botões que falam), Comunicar (categorias, montar frase e falar)
-   e Rotina (só para ver). Todo o resto abre o convite de compra.
+   Liberado: somente o Início (Acesso Rápido e Outros recados, que falam).
+   Comunicar e Rotina abrem só para ver: qualquer toque dentro dessas telas,
+   na barra de frase, nos botões de favoritos, som e música do topo ou no menu
+   Mais abre o convite de compra.
    Para ligar o botão de compra, troque o "#" abaixo pelo link da página de vendas do TEA Kids. */
 (function(){
   if(!window.__TEAKIDS_DEMO__) return;
@@ -2000,15 +2002,38 @@ initApp();
   document.getElementById("demoContinue").addEventListener("click", closePopup);
   ov.addEventListener("click", function(e){ if(e.target === ov) closePopup(); });
 
-  var BLOCK = "#btnFavs, #btnMusic, #btnSair, #btnFavPhrase, #btnSaveProfile, #btnAddPhoto, #photoInput, .fav-star, .btn-terminei, #resetRoutine, .gender-opt, #logo";
+  var BLOCK = "#btnFavs, #btnSound, #btnMusic, #btnSair, #btnFavPhrase, #btnSaveProfile, #btnAddPhoto, #photoInput, .fav-star, .gender-opt, #logo";
+  function currentView(){
+    var cur = document.querySelector('.nav-btn[aria-current="page"]');
+    return cur ? cur.getAttribute("data-nav") : "home";
+  }
+  function isViewOnlyArea(target){
+    /* a barra de frase (montar, falar e limpar) só aparece fora do Início */
+    if(target.closest(".phrase")) return true;
+    /* dentro de Comunicar e de Rotina é só para ver: qualquer toque pede a compra */
+    if(target.closest("#main")){
+      var v = currentView();
+      if(v === "comunicar" || v === "rotina") return true;
+    }
+    return false;
+  }
   document.addEventListener("click", function(e){
     if(e.target.closest("#demoOverlay")) return;
     var nav = e.target.closest(".nav-btn");
     if(nav && nav.getAttribute("data-nav") === "mais"){
       e.preventDefault(); e.stopPropagation(); openPopup(); return;
     }
-    if(e.target.closest(BLOCK)){
+    if(nav) return; /* Início, Comunicar e Rotina: pode navegar para ver */
+    if(e.target.closest(BLOCK) || isViewOnlyArea(e.target)){
       e.preventDefault(); e.stopPropagation(); openPopup(); return;
+    }
+  }, true);
+  /* toque longo nos cartões de Comunicar/Rotina também não favorita nada na demonstração */
+  document.addEventListener("pointerdown", function(e){
+    if(e.target.closest("#demoOverlay")) return;
+    var v = currentView();
+    if((v === "comunicar" || v === "rotina") && e.target.closest("#main .tile, #main .pill")){
+      e.stopPropagation();
     }
   }, true);
   document.addEventListener("change", function(e){
