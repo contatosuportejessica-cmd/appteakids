@@ -680,12 +680,6 @@
 }
 .demo-badge{display:block;width:fit-content;margin:0 auto 12px;background:#fff;color:var(--c-blue-d);font-weight:800;font-size:11.5px;
   padding:7px 12px;border-radius:999px;box-shadow:0 5px 12px rgba(18,64,110,.2);letter-spacing:.04em;text-transform:uppercase}
-.demo-top{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.demo-top .demo-badge{margin:0}
-.demo-enter{display:inline-block;background:var(--c-blue-d);color:#fff;font-weight:800;font-size:11.5px;
-  padding:7px 12px;border-radius:999px;box-shadow:0 5px 12px rgba(18,64,110,.2);letter-spacing:.04em;
-  text-transform:uppercase;text-decoration:none}
-.demo-enter-card{display:block;margin-top:10px;color:var(--c-blue-d);font-weight:800;font-size:14.5px}
 body.demo .nav-btn[data-nav="mais"]{position:relative}
 body.demo #btnFavs, body.demo #btnSound, body.demo #btnMusic{position:relative}
 body.demo .nav-btn[data-nav="mais"]::after, body.demo #btnFavs::after, body.demo #btnSound::after, body.demo #btnMusic::after{
@@ -708,14 +702,10 @@ body.demo #btnFavs::after, body.demo #btnSound::after, body.demo #btnMusic::afte
   letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px;margin-bottom:10px}
 .demo-card h2{margin:0 0 10px;font-size:24px;font-weight:900}
 .demo-card p{margin:0 0 20px;font-size:15.5px;line-height:1.5;color:var(--ink-soft);font-weight:600}
-.demo-buy{display:block;background:linear-gradient(180deg,var(--c-green),var(--c-green-d));color:#fff;
-  font-weight:800;font-size:16.5px;padding:15px 18px;border-radius:16px;text-decoration:none;
-  box-shadow:0 5px 0 var(--c-green-d)}
-.demo-buy:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c-green-d)}
-.demo-continue{display:inline-block;margin-top:14px;background:none;border:0;cursor:pointer;min-height:36px;
-  color:var(--ink-soft);font-weight:700;font-size:14.5px;text-decoration:underline;font-family:inherit}
-.demo-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;border-radius:50%;
-  background:#eef4fa;color:var(--ink-soft);font-size:20px;line-height:1;cursor:pointer}
+.demo-ok{display:block;width:100%;background:linear-gradient(180deg,var(--c-green),var(--c-green-d));color:#fff;
+  font-weight:800;font-size:16.5px;padding:15px 18px;border:0;border-radius:16px;cursor:pointer;
+  font-family:inherit;box-shadow:0 5px 0 var(--c-green-d)}
+.demo-ok:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c-green-d)}
 </style>
 </head>
 <body>
@@ -1971,31 +1961,22 @@ initApp();
    Liberado: somente o Início (Acesso Rápido e Outros recados, que falam).
    Comunicar e Rotina abrem só para ver: qualquer toque dentro dessas telas,
    na barra de frase, nos botões de favoritos, som e música do topo ou no menu
-   Mais abre o convite de compra, que NÃO leva direto ao checkout: é um botão
-   âncora para a seção final de oferta (#oferta) da página de vendas do
-   Turbo Apps, onde a pessoa vê todos os entregáveis e clica em comprar — e
-   só lá, nesse botão da página, é que ela vai para o checkout (Kiwify).
-   Quem já comprou entra pelo link "Já comprei", que abre o mesmo endereço
-   com ?app=1 (aplicativo completo, com cadastro). */
+   Mais abre um pop-up simples: um aviso de que é preciso comprar o aplicativo
+   para liberar todas as funções e um único botão OK, que só fecha o pop-up.
+   Nenhum botão dentro da demonstração leva para outra página, para checkout
+   ou para a tela de login: a compra acontece na própria página de vendas,
+   fora da demonstração. Quem já comprou entra pelo endereço com ?app=1
+   (aplicativo completo, com cadastro). */
 (function(){
   if(!window.__TEAKIDS_DEMO__) return;
-  var BUY_URL = "https://oferta.turboapps.online/#oferta";
   document.body.classList.add("demo");
 
   var header = document.querySelector("header.top");
   if(header){
-    var topRow = document.createElement("div");
-    topRow.className = "demo-top";
     var badge = document.createElement("span");
     badge.className = "demo-badge";
     badge.textContent = "Demonstração";
-    var enter = document.createElement("a");
-    enter.className = "demo-enter";
-    enter.href = "?app=1";
-    enter.textContent = "Já comprei — entrar";
-    topRow.appendChild(badge);
-    topRow.appendChild(enter);
-    header.parentNode.insertBefore(topRow, header.nextSibling);
+    header.parentNode.insertBefore(badge, header.nextSibling);
   }
 
   var ov = document.createElement("div");
@@ -2003,25 +1984,16 @@ initApp();
   ov.id = "demoOverlay";
   ov.innerHTML =
     '<div class="demo-card" role="dialog" aria-modal="true" aria-labelledby="demoTitle">' +
-      '<button class="demo-x" id="demoClose" aria-label="Fechar">\u00D7</button>' +
       '<div class="demo-lock"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>' +
       '<span class="demo-tag">Demonstração</span>' +
-      '<h2 id="demoTitle">Gostou do que viu?</h2>' +
-      '<p>Na versão completa do <strong>TEA Kids</strong>, a criança usa todos os 64 botões de comunicação com voz, monta frases, acompanha a rotina do dia com o Agora e o Depois, salva os favoritos e personaliza o perfil \u2014 tudo liberado, sem limites.</p>' +
-      '<a class="demo-buy" id="demoBuy" href="' + BUY_URL + '">Ver tudo que você recebe e comprar</a>' +
-      '<button class="demo-continue" id="demoContinue">Continuar na demonstração</button>' +
-      '<a class="demo-enter-card" href="?app=1">Já comprei — entrar no aplicativo</a>' +
+      '<h2 id="demoTitle">Função do aplicativo completo</h2>' +
+      '<p>Esta função faz parte da versão completa do <strong>TEA Kids</strong>. Para liberar todas as funções, compre o aplicativo.</p>' +
+      '<button class="demo-ok" id="demoOk">OK</button>' +
     '</div>';
   document.body.appendChild(ov);
-  if(BUY_URL && BUY_URL !== "#"){
-    var buy = document.getElementById("demoBuy");
-    buy.setAttribute("target", "_blank");
-    buy.setAttribute("rel", "noopener");
-  }
   function openPopup(){ ov.classList.add("show"); }
   function closePopup(){ ov.classList.remove("show"); }
-  document.getElementById("demoClose").addEventListener("click", closePopup);
-  document.getElementById("demoContinue").addEventListener("click", closePopup);
+  document.getElementById("demoOk").addEventListener("click", closePopup);
   ov.addEventListener("click", function(e){ if(e.target === ov) closePopup(); });
 
   var BLOCK = "#btnFavs, #btnSound, #btnMusic, #btnSair, #btnFavPhrase, #btnSaveProfile, #btnAddPhoto, #photoInput, .fav-star, .gender-opt, #logo";
